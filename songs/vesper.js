@@ -15,12 +15,10 @@
 // @section 77 The long way home
 // @section 89 In dreams
 // @uses sixty bigroom
-// @source Kristin Hughes reads Echo by Christina Rossetti for LibriVox. Groove MIDI Dataset, Google LLC (CC BY 4.0). Room Takes. Local take adds SampleRadar singing and percussion and Salamander Grand Piano by Alexander Holm (CC BY 3.0). Details in SOURCES.md.
+// @source Kristin Hughes reads Echo by Christina Rossetti for LibriVox. Groove MIDI Dataset, Google LLC (CC BY 4.0). Room Takes. Details in SOURCES.md.
 
 setcpm(124/4)
 master({gain:2.715,drive:.29,ceiling:-6.05,release:.079})
-const privateMix = typeof hasPrivateMix === 'function' && hasPrivateMix()
-const local=privateMix && ['127.0.0.1','localhost','[::1]'].includes(location.hostname)
 const bar=240/124, step=bar/16, total=96, ratio=n=>2**(n/12)
 const ctx0=getAudioContext(), bank={}, score=[], kicks=[]
 const points=(t,row)=>{
@@ -41,20 +39,16 @@ const paths={}
 const use=(k,path)=>{paths[k]=path+'.wav'}
 for(const k of ['Step1','Back0','Back2','Wire1','Foot0','Foot1','Foot3','Shake0','Shake1','Stick2','Low1','Sweep0','Ride1','HarpD4','HarpA4']) use(k,'/packs/room-takes/rt'+k)
 use('Snap','/packs/afterhours/ahSnap')
-if(!local) use('Cloud','/packs/afterhours/ahCloud')
+use('Cloud','/packs/afterhours/ahCloud')
 for(const k of ['night','pulse','speak','dreams','breath']) paths[k]='/packs/echo-readers/rrH'+k[0].toUpperCase()+k.slice(1)+'.flac'
-if(local){
-  for(const k of ['meAir','meLate']) use(k,'/packs/second-reading/'+k)
-  for(const k of ['Box0','Box1','Box2','Skip0','Skip1','Skip2','Skip3']) use(k,'/packs/live-hands/gp'+k)
-}
-const anchors=local ? [45,48,51,54,57,60,63,66,69,72,75,78,81] : [49,51,53,55,57,61,63,65,67,69,73,75,77,79,81]
+const anchors=[49,51,53,55,57,61,63,65,67,69,73,75,77,79,81]
 const names=['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B']
 const sampleFor=(m,v)=>{
   const root=anchors.reduce((a,k)=>Math.abs(k-m)<Math.abs(a-m)?k:a)
   const noteName=names[root%12]+(Math.floor(root/12)-1)
   const color=v<.58?'Felt':v<.76?'Warm':v<.94?'Clear':'Bright'
-  const key=local?'gp'+color+'-'+noteName:'rtUpright'+noteName
-  use(key,(local?'/packs/gu-piano/':'/packs/room-takes/')+key)
+  const key='rtUpright'+noteName
+  use(key,'/packs/room-takes/'+key)
   return [key,m-root]
 }
 const play=(part,time,key,weight,len=5,pitch=0,pan=0,from=0,a=.002,r=.034,glide=0)=>{
@@ -133,10 +127,6 @@ for(let b=5;b<=88;b++){
       play('clap',t+.002,'Snap',level*(i===4?1:.83),.137,-1.27,.18,.003,.001,.045)
     }
     if(!four && !row.some((x,j)=>j%3===1&&x===0&&Math.abs(row[j-1])<44)) kickAt((b-1)*bar+.002,level*.92)
-  }
-  if(local && ((b>=21&&b<32)||(b>=53&&b<68)||(b>=73&&b<=87))){
-    const key=(b>=77&&b<85)?'Skip'+(b%4):'Box'+[1,0,1,2,0,1,2][b%7]
-    play('hands',(b-1)*bar+.007,key,key.startsWith('Skip')?.54:.91,step*cutoff,0,-.08,0,.001,.042)
   }
 }
 for(const [b,i,v] of [[8,10,.6],[16,6,.77],[24,11,.48],[32,9,.66],[40,1,.44],[51,8,.65],[60,6,.57],[68,2,.79],[76,9,.71],[88,4,.58]]){
@@ -277,81 +267,24 @@ say(86,2.14,'dreams',.88,.302,.349,.64,'cuts')
 say(88,8.24,'dreams',.78,0,.61)
 say(89,2.04,'dreams',1.06)
 say(93,6.35,'speak',.82)
-if(local){
-  // The band takes the answer at 73. Hold the next long vowel until 82.
-  // Leave the inhale and the portamento across "too late" intact.
-  // Only the steady vowel is sustained. The consonant still releases.
-  for(const [b,i,g,p] of [[4,4.23,.47,-3],[14,2.2,.57,-3],[21,1.97,1,-3],[33,3.07,1,-3],[47,3.01,.85,-3],
-    [57,2.29,.93,-3],[65,4.03,1,-3],[82,1.61,.8,-3]]){
-    play('singer',at(b,i),'meAir',g,3.33,p,.083,0,.06,.135)
-  }
-  for(const [b,i,n,g,p] of [[52,11.73,0,1.11,-3],[60,11.82,2,1,-3],
-    [68,11.7,4,1.03,-3],[76,12.37,2,.98,0],[84,11.61,0,1.05,-3]]){
-    play('singer',at(b,i),'late'+n,g,3.2,p,-.024,0,.003,.053)
-    if(b>=68) play('double',at(b,i)+.036,'late'+n,g*.63,2.95,p+.132,.47,0,.04,.19)
-  }
-  // The first hook is made from just the vowels. Let the second drop name them.
-  for(const [b,g] of [[8,.32],[10,.64],[17,1],[18,.8],[23,.84],[26,.93],[28,.7],[30,.8],[34,.82],[37,.93],
-    [38,.64],[49,.51],[54,.79],[58,.9],[62,.75],[66,.87],[70,.71],[74,.64],[78,.62],[85,.55]]){
-    const row=b%3?[[1.96,57,.172],[5.32,60,.158],[7.12,62,.292],[13.24,60,.163]]:[[2.33,65,.28],[8.02,64,.163],[10.21,60,.22],[13.17,62,.326]]
-    row.forEach(([i,m,d],j)=>{
-      const late=j===2||m>62
-      play('cuts',at(b,i),late?'meLate':'meAir',g*(j===2?1:.72),d,m-(late?65:60),j===2?.12:-.23,late?.429:1.594,.011,.056)
-    })
-  }
-}else{
-  for(const b of [13,21,33,57,81]) phrase(b,motif,.75,2)
-  // Keep the word “dreams” for the last sentence on both arrangements.
-  for(const b of [52,56,60,68,76,80,84]) say(b,11.3,'dreams',.91,.30,.68,1.82,'cuts')
-}
+for(const b of [13,21,33,57,81]) phrase(b,motif,.75,2)
+// Keep the word “dreams” for the last sentence on both arrangements.
+for(const b of [52,56,60,68,76,80,84]) say(b,11.3,'dreams',.91,.30,.68,1.82,'cuts')
 
 // Load only the piano notes that were touched. Name files by their full path.
 await Promise.all(Object.entries(paths).map(async ([key,url])=>{
   bank[key]=await loadBuffer(url,ctx0,'vesper'+key)
 }))
 const sr=ctx0.sampleRate
-if(local){
-  // Two matching phases of the final vowel, 31 ms overlap.
-  const old=bank.meLate, start=Math.round(.571*sr), width=Math.round(.031*sr)
-  bank.late0=old
-  const mono=old.getChannelData(0)
-  let best=-Infinity, hop=0
-  for(let i=Math.floor(.025*sr);i<.043*sr;i++){
-    let dot=0,p=0,q=0
-    for(let j=start;j<start+width;j+=4){
-      dot+=mono[j]*mono[j+i];p+=mono[j]**2;q+=mono[j+i]**2
-    }
-    const match=dot/Math.sqrt(p*q+1e-12)
-    if(match>best){best=match;hop=i}
-  }
-  for(const repeats of [2,4]){
-    const n=Math.round(repeats*.143*sr/hop)
-    const copy=ctx0.createBuffer(old.numberOfChannels,old.length+hop*n,sr)
-    for(let c=0;c<old.numberOfChannels;c++){
-      const src=old.getChannelData(c), dest=copy.getChannelData(c)
-      dest.set(src.subarray(0,start+hop))
-      for(let k=1;k<=n;k++){
-        const pos=start+hop*k
-        for(let j=0;j<width;j++){
-          const fade=.5-.5*Math.cos(Math.PI*j/width)
-          dest[pos+j]=src[start+hop+j]*(1-fade)+src[start+j]*fade
-        }
-        dest.set(src.subarray(start+width,start+hop),pos+width)
-      }
-      dest.set(src.subarray(start+hop),start+hop*(n+1))
-    }
-    bank['late'+repeats]=copy
-  }
-}
 // Make the room from the singer. Crossfade overlapping slices across the
 // held F. The scattered playback positions repeat exactly when seeking.
-const vowel=local?bank.meLate:bank.Cloud
+const vowel=bank.Cloud
 const breath=ctx0.createBuffer(2,sr*5,sr)
 for(let c=0;c<2;c++){
   const dest=breath.getChannelData(c), data=vowel.getChannelData(c%vowel.numberOfChannels)
   for(let k=0;k<123;k++){
     const t=Math.round(sr*k*.041), dur=Math.round(sr*(.152+.015*Math.sin(k*11.7)))
-    const offset=Math.round(sr*(local?.518+.041*Math.cos(k*4.8+c*3.1):.64+.22*Math.cos(k*4+c)))
+    const offset=Math.round(sr*(.64+.22*Math.cos(k*4+c)))
     const rate=1+.006*Math.cos(k*.84+c*2)
     for(let j=0;j<dur&&t+j<dest.length;j++) dest[t+j]+=data[offset+Math.floor(j*rate)]*(.5-.5*Math.cos(2*Math.PI*j/dur))
   }
@@ -359,7 +292,7 @@ for(let c=0;c<2;c++){
 bank.hush=breath
 const turn=ctx0.createBuffer(2,sr*3,sr)
 for(let c=0;c<2;c++){
-  const src=(local?bank.meAir:bank.Cloud)
+  const src=(bank.Cloud)
   turn.copyToChannel(src.getChannelData(c%src.numberOfChannels).slice(0,sr*3).reverse(),c)
 }
 bank.turn=turn
@@ -472,7 +405,7 @@ haze: air(lane('haze',.155).hpf(203).lpf(1930),6,.39,4.17)
 poem: air(lane('poem',.262).hpf(133).lpf(7950),7,.145,1.62,.079)
 
 // A mouthful of notes
-cuts: lane('cuts',local?.308:.153).hpf(223).lpf(5120).orbit(8)
+cuts: lane('cuts',.153).hpf(223).lpf(5120).orbit(8)
   .bigroom({space:.24,size:.21,echo:.25,time:.1875,feedback:.41})
 
 // Too late

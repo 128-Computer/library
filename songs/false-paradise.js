@@ -18,17 +18,9 @@
 // @section 129 As it was
 // @section 137 The other reader
 // @section 145 Empty floor
-// @source David Barnes, JemmaBlythe and Kristin Hughes read Echo by Christina Rossetti for LibriVox. SampleRadar singer, congas, djembe, shakers and hats. Goldbaby SP-1200 vs MBase 01. Rhythm Lab Access Virus. Afterhours and Room Takes. See SOURCES.md.
+// @source David Barnes, JemmaBlythe and Kristin Hughes read Echo by Christina Rossetti for LibriVox. Afterhours and Room Takes. See SOURCES.md.
 
 setcpm(130/4)
-const privateMix = typeof hasPrivateMix === 'function' && hasPrivateMix()
-const session = privateMix && ['127.0.0.1','localhost','[::1]'].includes(location.hostname)
-if(session) {
-  await pack('second-reading')
-  await pack('club-press')
-  await pack('live-hands')
-  await pack('night-circuit')
-}
 await pack('afterhours')
 await pack('echo-readers')
 await pack('room-takes')
@@ -70,15 +62,15 @@ const played=rows=>{
 // A tape choir is built out of that F. In the public score the loop comes from
 // Kristin's 'dise' instead. Crossfade individual periods of the vowel as it moves.
 const ctx0=getAudioContext(), sr=ctx0.sampleRate
-const reel=await loadBuffer(session?'/packs/second-reading/meFall.wav':'/packs/afterhours/ahParadise.wav',ctx0,'fpVowel')
-const root=session?65:45.16, period=sr/(440*ratio(root-69))
+const reel=await loadBuffer('/packs/afterhours/ahParadise.wav',ctx0,'fpVowel')
+const root=45.16, period=sr/(440*ratio(root-69))
 const choir=ctx0.createBuffer(2,Math.round(sr*4),sr)
 let max=0
 for(let ch=0;ch<2;ch++){
   const src=reel.getChannelData(ch%reel.numberOfChannels), dst=choir.getChannelData(ch)
-  const half=Math.round(period*(session?17:6))
+  const half=Math.round(period*(6))
   for(let i=-half;i<dst.length;i+=half){
-    const pos=session?3.272+.176*Math.sin(i/sr*4.3+.53*ch):.56+.018*Math.sin(i/sr*1.62+.48*ch)
+    const pos=.56+.018*Math.sin(i/sr*1.62+.48*ch)
     const start=i+Math.round((pos*sr-i)/period)*period
     for(let j=Math.max(-i,0);j<2*half && i+j<dst.length;j++){
       const x=start+j, k=Math.floor(x)
@@ -89,7 +81,7 @@ for(let ch=0;ch<2;ch++){
 }
 for(let ch=0;ch<2;ch++){
   const dst=choir.getChannelData(ch)
-  for(let i=0;i<dst.length;i++) dst[i]*=(session?.76:.535)/max
+  for(let i=0;i<dst.length;i++) dst[i]*=(.535)/max
 }
 sound('fpAfterimage',(ctx,t,v)=>{
   const d=v.duration, bloom=v.bloom||.018, tail=v.tail||.27
@@ -154,9 +146,9 @@ floor: arrange([7,floor_.A],[1,floor_.B],[7,floor_.A],[1,floor_.C],
   [4,floor_.A],[2,floor_.C],[2,silence],
   [15,floor_.A],[1,floor_.B],[7,floor_.A],[1,floor_.D],[7,floor_.A],[1,floor_.B],
   [7,floor_.A],[1,floor_.C],[4,floor_.A],[2,floor_.C],[2,silence])
-  .s(session?"cpCellar:2":"rtStep").velocity("1 .962 .988 .951")
+  .s("rtStep").velocity("1 .962 .988 .951")
   .gain(sweep([1,.264],[8,.325],[16,.29],[19,.303],[25,.351],[41,.344],[55,.338],[56,.261],[67,.139],[71,.231],[73,.368],[108,.348],[110,.232],[113,.358],[134,.34],[140,.327],[151,.309],[158,.195]))
-  .mul(gain(session?1:1.12)).lpf(sweep([1,1900],[7,5610],[16,3790],[25,7200],[56,7900],[67,358],[71,1870],[73,7700],[105,6700],[110,412],[113,8100],[135,5900],[141,5740],[154,3750],[159,350]))
+  .mul(gain(1.12)).lpf(sweep([1,1900],[7,5610],[16,3790],[25,7200],[56,7900],[67,358],[71,1870],[73,7700],[105,6700],[110,412],[113,8100],[135,5900],[141,5740],[154,3750],[159,350]))
 
 // The hand sets the pulse
 // Four conga takes at 130. Each index also picks the player's accents below.
@@ -176,14 +168,14 @@ const handTime=(b,i)=>{
   const n=palms[b-1]
   return n<0?0:(taps[n].find(([at])=>at===i)?.[1]||0)/(1000*six)
 }
-const palmRows=palms.flatMap((n,i)=>n<0?[]:session?[[i+1,0,'gpPalm',1,4,{n}]]:
+const palmRows=palms.flatMap((n,i)=>n<0?[]:
   taps[n].map(([step,ms,w],j)=>[i+1,step+ms/(1000*six),j%3?'rtHigh':'rtLow',w,.58,{n:j%2}]))
 hands: send(played(palmRows),4,.168,1.83,.092,.75,.33)
   .gain(sweep([3,.088],[7,.189],[16,.212],[20,.171],[26,.221],[37,.278],[45,.217],[56,.241],[66,.088],[71,.23],[73,.295],[81,.24],[105,.261],[114,.209],[130,.265],[138,.124]))
-  .mul(gain(session?1:.72)).pan(.413).hpf(143).lpf(sweep([3,790],[16,3700],[20,3140],[34,5800],[51,3960],[66,820],[73,5300],[110,2350],[116,5250],[138,2740]))
+  .mul(gain(.72)).pan(.413).hpf(143).lpf(sweep([3,790],[16,3700],[20,3140],[34,5800],[51,3960],[66,820],[73,5300],[110,2350],[116,5250],[138,2740]))
 
 // Across the room
-const secondHand=session?s("<gpSkin:2 gpSkin:0 gpSkin:2 gpSkin:1>"):s("<[[~ rtLow] [~ ~ rtHigh:1 ~] ~ [~ rtLow:1 ~ ~]] [~ [rtHigh ~ ~ rtLow:2] [~ rtHigh:2] ~]>")
+const secondHand=s("<[[~ rtLow] [~ ~ rtHigh:1 ~] ~ [~ rtLow:1 ~ ~]] [~ [rtHigh ~ ~ rtLow:2] [~ rtHigh:2] ~]>")
 const answerBars=[7,8,13,15,16,18,19,24,31,32,35,38,39,40,44,47,48,50,51,52,54,55,68,71,74,76,78,79,80,81,83,84,85,87,88,106,107,108,109,114,116,118,119,120,122,124,126,127,128,130,133,135,89,91,92,93,95,96,98,100,101,102,103,104,140,143,144,147,150,151,152,155]
 skin: send(secondHand.filterHaps(h=>answerBars.includes(1+Math.floor(+h.whole.begin)%bars)),4,.163,1.83,.19,.75,.33)
   .gain(sweep([24,.127],[39,.183],[45,.136],[55,.205],[68,.103],[73,.179],[84,.166],[109,.2],[116,.151],[128,.191],[135,.139]))
@@ -248,21 +240,21 @@ wall: played(claps).speed("<.94 .952 .97 .923>").gain(sweep([7,.087],[24,.144],[
   .hpf(182).lpf(4610).orbit(5).room(.171).size(1.83)
 
 // Shaker breath
-const sand=session?s("<gpSand gpSand:1 gpSand gpSand:1 gpSand gpSand gpSand:1 ~>"):
+const sand=
   s("[~ rtShake:1 rtShake ~] [rtShake:2 ~ ~ rtShake] [~ rtShake:1 ~ rtShake] [rtShake ~ rtShake:2 ~]").swingBy(.095,4).velocity(".58 .4 .7 .53")
 air: arrange([4,silence],[11,sand],[5,silence],[19,sand],[2,silence],[14,sand],
   [9,silence],[7,sand],[5,silence],[20,sand],[2,silence],[12,sand],[2,silence],[24,sand],[4,silence],[16,sand],[4,silence])
   .hpf(1940).lpf(7810).pan(.295).gain(sweep([5,.084],[13,.128],[21,.103],[38,.134],[48,.149],[54,.156],[65,.072],[71,.16],[77,.139],[95,.159],[109,.151],[113,.136],[135,.158],[152,.102]))
-  .mul(gain(session?1:.32))
+  .mul(gain(.32))
 
 // Ride the gaps
-const openHat=session?s("<gpLift:2 gpLift gpLift:2 gpLift:1>"):
+const openHat=
   s("[~ rtFoot] [~ <rtFoot:1 rtFoot:2>] [~ rtFoot:1] [~ <rtFoot:2 ~>]").velocity(".85 .6 .73 .66")
 silk: arrange([10,silence],[5,openHat],[7,silence],[9,openHat],[3,silence],[5,openHat],[2,silence],[11,openHat],[2,silence],[2,openHat],
   [12,silence],[3,openHat],[2,silence],[13,openHat],[3,silence],[7,openHat],[1,silence],[11,openHat],[4,silence],
   [15,openHat],[4,silence],[5,openHat],[3,silence],[12,openHat],[9,silence])
   .gain(sweep([11,.073],[25,.148],[33,.115],[43,.167],[55,.162],[69,.11],[73,.148],[85,.169],[90,.143],[105,.157],[113,.166],[124,.173],[141,.137],[151,.094]))
-  .mul(gain(session?1:.49)).pan(.602).hpf(2310).lpf(sweep([11,5850],[30,7550],[51,8220],[69,5690],[77,7760],[108,7360],[114,8460],[149,6630]))
+  .mul(gain(.49)).pan(.602).hpf(2310).lpf(sweep([11,5850],[30,7550],[51,8220],[69,5690],[77,7760],[108,7360],[114,8460],[149,6630]))
 
 // Skin into strings
 // Keep the late slap of the second conga and the rush in the third take.
@@ -311,7 +303,7 @@ const drift=(b,sequence,level)=>{
     colours[symbol].forEach((n,k)=>{
       const barNo=b+2*j
       windows.push([barNo,-.57-.5*k-.33*Math.cos(j+barNo),n,level*[.84,.64,.99][k],8.27+.29*k,
-        session?{}:{note:36,speed:ratio(n-53)}])
+        {note:36,speed:ratio(n-53)}])
     })
   }
 }
@@ -324,11 +316,11 @@ drift(79,'f-f-d',.58)
 drift(89,'ffbafdaeffbc',.93)
 drift(113,'dabfdabffdae',1.03)
 drift(137,'fdafe--f',.65)
-haze: send(played(windows).s(session?"ncVoltage":"ahAsh"),2,.32,4.87,.09,1.5,.41)
+haze: send(played(windows).s("ahAsh"),2,.32,4.87,.09,1.5,.41)
   .attack(.58).release(1.67).hpf(172).lpf(sine.range(820,2470).slow(19))
   .tremolosync(4).tremolodepth(sweep([6,.2],[38,.56],[55,.47],[57,.04],[68,.13],[74,.62],[108,.46],[111,.082],[114,.48],[145,.31],[154,.11]))
   .gain(sweep([7,.094],[23,.116],[33,.088],[42,.139],[55,.164],[57,.16],[64,.184],[72,.102],[79,.068],[96,.157],[104,.127],[111,.163],[113,.164],[125,.179],[134,.131],[141,.112],[151,.075]))
-  .mul(gain(session?1:.82))
+  .mul(gain(.82))
 
 // Late reflection
 const light=[]
@@ -406,16 +398,16 @@ reflection: send(read([
 
 // The uncut take
 // The public part plays the spoken vowel nearly two octaves up. Soften its high notes.
-const solo=session?played([[58,9.5,'meFall',.84,18.3],[96,13.6,'meFall',.65,18.3],[128,12.9,'meFall',1,18.3]]):
+const solo=
   played([58,96,128].flatMap(b=>[[b,12.9,67,.82,4.6,{bloom:.52}],[b+1,15.4,63,.62,.56,{bloom:.08}],[b+2,1.88,65,.93,10.7,{bloom:.29}]])).s("fpAfterimage")
-answer: send(solo,12,.313,4.82,.149,.75,.38).hpf(218).lpf(session?5330:1140).pan(.435)
-  .gain(session?.304:.136).attack(.037).release(.46)
+answer: send(solo,12,.313,4.82,.149,.75,.38).hpf(218).lpf(1140).pan(.435)
+  .gain(.136).attack(.037).release(.46)
 
 // Reverse the singer’s release
-const intake=session?'meFall':'ahBreath'
+const intake='ahBreath'
 const intakeRows=[[1,0,.69],[29,2,.44],[67,9,.62],[107,2,.69],[153,5,.39]]
-breath: send(played(intakeRows.map(([b,i,w])=>[b,i,intake,w,session?14.9:6,{speed:session?-1:-.735}])),11,.39,4.31,.211,1.5,.37)
-  .attack(.28).release(.66).hpf(240).lpf(2350).gain(session?.177:.123).pan(.61)
+breath: send(played(intakeRows.map(([b,i,w])=>[b,i,intake,w,6,{speed:-.735}])),11,.39,4.31,.211,1.5,.37)
+  .attack(.28).release(.66).hpf(240).lpf(2350).gain(.123).pan(.61)
 
 // Draw breath
 const rise = s("ahLift").slow(2)
