@@ -1,0 +1,17 @@
+# 128.computer library
+
+The official songs, sound packs and plugins of [128.computer](https://128.computer), a free studio for music written as [Strudel](https://strudel.cc) code with your agent.
+
+- `songs/`: each song is one JavaScript file in Strudel. Open it in the studio, or paste it into any Strudel editor. Liner notes sit beside it as `<slug>.notes.md`.
+- `packs/`: each pack's `pack.json` gives its licence, credit and sources. The audio is served from 128.computer.
+- `plugins/`: effects and instruments the studio loads with `// @uses <id>`.
+
+## Licences
+
+- Songs: [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Remix them, credit the original with `// @from <url>`, and share your remix under the same licence.
+- Plugins: [GPL-3.0-or-later](LICENSES/GPL-3.0.txt).
+- Packs: the licence in each `pack.json`.
+
+## Contributing
+
+This repository is exported from the studio's development repository. Pull requests are welcome here and are merged upstream. Songs from the community go to [128-Computer/community](https://github.com/128-Computer/community).
