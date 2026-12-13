@@ -14,4 +14,4 @@ The official songs, sound packs and plugins of [128.computer](https://128.comput
 
 ## Contributing
 
-This repository is exported from the studio's development repository. Pull requests are welcome here and are merged upstream. Songs from the community go to [128-Computer/community](https://github.com/128-Computer/community).
+This repository is exported from the studio's development repository. Pull requests are welcome here: a maintainer reviews each one, it is merged upstream, and the change ships to 128.computer. [Extension authoring](https://github.com/128-Computer/studio/blob/main/docs/EXTENSIONS.md) explains plugins and packs. Songs from the community go to [128-Computer/community](https://github.com/128-Computer/community).
