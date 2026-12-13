@@ -2,6 +2,8 @@
 
 The official songs, sound packs and plugins of [128.computer](https://128.computer), a free place for music written as [Strudel](https://strudel.cc) code with your agent.
 
+To make a song, [set up your agent](https://128.computer/guide/agent) and give it [SKILL.md](https://128.computer/SKILL.md). Use this repository for examples and assets. For a remix, work on a copy and keep the original credits.
+
 Open any song at `https://128.computer/s/<slug>`, or paste the file into any Strudel editor.
 
 - `songs/`: each song is one JavaScript file in Strudel. Open it in 128 Computer, or paste it into any Strudel editor. Liner notes sit beside it as `<slug>.notes.md`.
