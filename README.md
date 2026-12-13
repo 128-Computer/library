@@ -6,7 +6,7 @@ Open any song at `https://128.computer/s/<slug>`, or paste the file into any Str
 
 - `songs/`: each song is one JavaScript file in Strudel. Open it in 128 Computer, or paste it into any Strudel editor. Liner notes sit beside it as `<slug>.notes.md`.
 - `packs/`: each pack's `pack.json` gives its licence, credit and sources, and `strudel.json` (where present) maps its sounds. 128 Computer streams the audio straight from this repository's GitHub Pages, so a pack added here is a pack everyone can use.
-- `plugins/`: effects and instruments 128 Computer loads with `// @uses <id>`.
+- `plugins/` contains effects and instruments loaded with `// @uses <id>`. Each custom face exports one [scene](lib/scene.ts) from `face.js` or `face.jsx`. Declare images from `art/` in that file. See [Anima](plugins/anima/face.js) for a working example. Run `pnpm dev` and `pnpm scene test anima` in a 128 Computer checkout to try it.
 
 ## Licences
 

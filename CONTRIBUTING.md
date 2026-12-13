@@ -14,7 +14,7 @@ Add one folder, `plugins/<id>/`. The id is lowercase letters, digits and hyphens
 plugins/your-plugin/
   plugin.json   name, version, author, description, licence, examples, what it provides (required)
   index.js      the code (required)
-  face.jsx      a rack face with controls (optional)
+  face.jsx      a rack scene with controls (optional, use face.js for plain JS)
   README.md     a manual (optional)
   art/          .webp, .png or .json art for the face (optional)
 ```
@@ -34,7 +34,7 @@ Every pull request runs **Check plugins**. It reads the files and never runs the
 
 - Only `plugins/<id>/` may change. Songs go to [128-Computer/community](https://github.com/128-Computer/community).
 - Only the files above, within size limits: 64 KB for each code file, 1 MB for each image, 5 MB for the folder.
-- Code may import only `react` and its own files.
+- Code may import `react` and files in the same folder. A face can also import `scene` from `../../lib/scene`. See [Anima](plugins/anima/face.js) for a screen that responds to the track audio.
 - Plugins never need the network, code built from text (`eval`, `new Function`, dynamic `import()`), the browser's storage or cookies, files on the computer, navigation or devices. Any of these fails the check.
 - The clipboard, the page document and other globals are allowed, but the reviewer reads those lines closely.
 
