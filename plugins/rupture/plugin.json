@@ -1,16 +1,18 @@
 {
   "id": "rupture",
   "name": "Rupture",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "128.computer",
   "license": "GPL-3.0-or-later",
-  "description": "Detect attacks in a recording, play eight slices in any order and change their pitch, direction and envelope.",
+  "description": "Chop a break into 2–32 slices by attack or on a grid. Drag cuts, flip individual hits and copy the groove into Strudel.",
   "docs": "./README.md",
   "tags": [
     "sampler",
     "transient detection",
     "chop",
-    "breakbeat"
+    "breakbeat",
+    "breakcore",
+    "slicing"
   ],
   "provides": {
     "functions": [
@@ -26,9 +28,9 @@
       {
         "name": "slice",
         "label": "Slice",
-        "description": "Choose one of eight regions.",
+        "description": "Choose a slice. Numbers above the current count play the last slice.",
         "min": 1,
-        "max": 8,
+        "max": 32,
         "step": 1,
         "default": 1
       },
@@ -87,6 +89,34 @@
         "step": 50,
         "default": 18000,
         "unit": "Hz"
+      },
+      {
+        "name": "count",
+        "label": "Slices",
+        "description": "Divide the recording into this many regions.",
+        "min": 2,
+        "max": 32,
+        "step": 1,
+        "default": 8
+      },
+      {
+        "name": "grid",
+        "label": "Grid",
+        "description": "Set to 1 for equal divisions or 0 to find attacks.",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "default": 0
+      },
+      {
+        "name": "marks",
+        "label": "Cut positions",
+        "description": "An ordered array of interior cuts as fractions of the whole file. Zero restores automatic cuts.",
+        "min": 0,
+        "max": 1,
+        "step": 1e-08,
+        "default": 0,
+        "list": true
       }
     ]
   },
@@ -97,6 +127,11 @@
       "title": "Play the pads",
       "description": "Choose any pad or turn the wheel to change the next hit.",
       "code": "// @uses rupture afterhours\nkeys: s(\"ahDreams*4\").rupture({slice: 4}).gain(.55)"
+    },
+    {
+      "title": "Flip a drum break",
+      "description": "Resequence a fill from Iron Bend. Reverse the last hit and pitch down the reply.",
+      "code": "// @uses rupture@1 iron-bend\nbeat: s(\"ibTurn*16\").rupture({count: 16, grid: 1, slice: \"1 2 4 3 7 8 9 8 1 5 4 5 12 14 16 7\", pitch: \"0 0 0 -3\", reverse: \"0 0 0 [0 0 0 1]\", fade: .16}).gain(.65)"
     },
     {
       "title": "Chop a voice",

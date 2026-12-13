@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Snap eight regions to rises in short-term power. Fill sparse passages at
-// their widest gap, keeping a minimum separation between accepted attacks.
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
+export const sliceCount = (count = 8) => clamp(Math.round(count), 2, 32)
+
+// Scan once per decoded buffer. Changing the count reuses the ranked attacks,
+// waveform and reversed audio. Eight slices retain the original spacing rule.
+const previews = new WeakMap()
+export const preview = (wave, count, grid) => previews.get(wave)?.(count, grid)
+
 export function analyse(data, rate) {
   const hop = Math.max(1, Math.round(rate * .005)), n = data.length
-  const bounds = [0, n], candidates = []
+  const candidates = []
   let avg = 0
   for (let i = 0; i < n; i += hop) {
     let e = 0
@@ -12,23 +18,59 @@ export function analyse(data, rate) {
     if (e > avg * 1.5 + .002) candidates.push([i, e - avg])
     avg += (e - avg) * .23
   }
-  const gap = Math.min(n / 12, Math.max(rate * .042, n / 40))
-  for (const [at] of candidates.sort((a, b) => b[1] - a[1])) {
-    if (bounds.every(b => Math.abs(at - b) >= gap)) bounds.push(at)
-    if (bounds.length === 9) break
-  }
-  while (bounds.length < 9) {
-    bounds.sort((a, b) => a - b)
-    let k = 1
-    for (let i = 2; i < bounds.length; i++) if (bounds[i] - bounds[i-1] > bounds[k] - bounds[k-1]) k = i
-    bounds.push(Math.floor((bounds[k] + bounds[k-1]) / 2))
-  }
+  candidates.sort((a, b) => b[1] - a[1])
   const wave = new Float32Array(440)
   for (let i = 0; i < n; i++) {
     const x = Math.floor(i * wave.length / n)
     wave[x] = Math.max(wave[x], Math.abs(data[i]))
   }
-  return {bounds: bounds.sort((a, b) => a - b), wave, n}
+  const maps = new Map()
+  function regions(count = 8, grid = 0) {
+    const size = Math.min(n, sliceCount(count))
+    const key = grid >= .5 ? -size : size
+    if (!maps.has(key)) maps.set(key, grid >= .5
+      ? Array.from({length: size+1}, (_, i) => Math.round(i * n / size))
+      : attacks(candidates, n, rate, size))
+    return maps.get(key)
+  }
+  previews.set(wave, regions)
+  return {bounds: regions(), regions, wave, n}
+}
+
+function attacks(candidates, n, rate, size) {
+  const bounds = [0, n]
+  const gap = Math.min(n / (1.5 * size), Math.max(rate * .042, n / (5 * size)))
+  for (const [at] of candidates) {
+    if (bounds.length >= size + 1) break
+    if (bounds.every(b => Math.abs(at - b) >= gap)) bounds.push(at)
+  }
+  while (bounds.length < size + 1) {
+    bounds.sort((a, b) => a - b)
+    let k = 1
+    for (let i = 2; i < bounds.length; i++) if (bounds[i] - bounds[i-1] > bounds[k] - bounds[k-1]) k = i
+    bounds.push(Math.floor((bounds[k] + bounds[k-1]) / 2))
+  }
+  return bounds.sort((a, b) => a - b)
+}
+
+// Store interior cuts as fractions so a score survives a change of sample rate.
+// Fall back to the whole automatic map if a hand edit would cross a neighbour.
+export function boundaries(base, marks) {
+  if (!Array.isArray(marks) || marks.length !== base.length - 2) return base
+  const n = base.at(-1)
+  const cuts = [0, ...marks.map(x => Math.round(x * n)), n]
+  return cuts.every((x,i) => !i || x > cuts[i-1]) ? cuts : base
+}
+
+export function groove(source, bounds) {
+  const name = source.bank ? source.bank + '_' + source.s : source.s
+  if (!name || !/^[\w-]+$/.test(name)) return null
+  const sound = name + (Number.isInteger(source.n) ? ':' + source.n : '')
+  const weights = bounds.slice(1).map((end,i) => end - bounds[i])
+  const rhythm = fn => weights.map((w,i) => fn(i) + '@' + w).join(' ')
+  const marks = bounds.slice(1,-1).map(x => Number((x / bounds.at(-1)).toFixed(8)))
+  return 's("' + rhythm(() => sound) + '").rupture({count: ' + weights.length +
+    ',\n  slice: "' + rhythm(i => i+1) + '",\n  marks: [' + marks.join(', ') + ']})'
 }
 
 const cache = new WeakMap()
@@ -39,9 +81,10 @@ export default function setup({chain, instrument, sound, isSample, buffer}) {
     const sr = src.sampleRate
     if (!cache.has(src)) cache.set(src, analyse(src.getChannelData(0), sr))
     const analysis = cache.get(src)
-    const k = Math.round(p.slice) - 1
-    const {bounds, wave, n} = analysis
-    const start = analysis.bounds[k], stop = analysis.bounds[k+1]
+    const {wave, n, regions} = analysis
+    const bounds = boundaries(regions(p.count, p.grid), p.marks)
+    const k = clamp(Math.round(p.slice) - 1, 0, bounds.length - 2)
+    const start = bounds[k], stop = bounds[k+1]
     const speed = 2 ** (p.pitch / 12) * Math.max(.01, Math.abs(v.speed ?? 1))
     let data = src, offset = start
     const last = p.play >= .5 ? src.length : stop
