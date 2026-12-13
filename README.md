@@ -2,8 +2,10 @@
 
 The official songs, sound packs and plugins of [128.computer](https://128.computer), a free studio for music written as [Strudel](https://strudel.cc) code with your agent.
 
+Open any song at `https://128.computer/s/<slug>`, or paste the file into any Strudel editor.
+
 - `songs/`: each song is one JavaScript file in Strudel. Open it in the studio, or paste it into any Strudel editor. Liner notes sit beside it as `<slug>.notes.md`.
-- `packs/`: each pack's `pack.json` gives its licence, credit and sources. The audio is served from 128.computer.
+- `packs/`: each pack's `pack.json` gives its licence, credit and sources, and `strudel.json` (where present) maps its sounds. The studio streams the audio straight from this repository's GitHub Pages, so a pack added here is a pack everyone can use.
 - `plugins/`: effects and instruments the studio loads with `// @uses <id>`.
 
 ## Licences
