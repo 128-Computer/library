@@ -4,7 +4,7 @@ Plugins are effects and instruments any song can load with `// @uses <id>`. Anyo
 
 ## The quickest way
 
-Make the plugin in your songs folder with your agent, then right-click it in the studio and choose **Submit to the library…**. The studio forks this repository to your GitHub account and opens the pull request for you.
+Make the plugin in your songs folder with your agent, then right-click it in 128 Computer and choose **Submit to the library…**. 128 Computer forks this repository to your GitHub account and opens the pull request for you.
 
 ## By hand
 
