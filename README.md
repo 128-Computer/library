@@ -16,4 +16,4 @@ Open any song at `https://128.computer/s/<slug>`, or paste the file into any Str
 
 ## Contributing
 
-Pull requests are welcome, and plugins most of all: [CONTRIBUTING.md](CONTRIBUTING.md) says how to add one, or submit it from the studio. A maintainer reviews each pull request before it ships to 128.computer. [Extension authoring](https://github.com/128-Computer/studio/blob/main/docs/EXTENSIONS.md) explains plugins and packs. Songs from the community go to [128-Computer/community](https://github.com/128-Computer/community).
+Pull requests are welcome, and plugins most of all: [CONTRIBUTING.md](CONTRIBUTING.md) says how to add one, or submit it from 128 Computer. A maintainer reviews each pull request before it ships to 128.computer. [Extension authoring](https://github.com/128-Computer/studio/blob/main/docs/EXTENSIONS.md) explains plugins and packs. Songs from the community go to [128-Computer/community](https://github.com/128-Computer/community).
